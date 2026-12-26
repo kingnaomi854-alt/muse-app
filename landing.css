@@ -1,0 +1,15 @@
+.landing-gate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#fffdfa 0,#f4eee8 72%,#ece4dc 100%)}
+.landing-gate[hidden]{display:none}
+.landing-card{width:min(100%,440px);padding:56px 42px;text-align:center;background:rgba(255,255,255,.82);border:1px solid rgba(75,63,52,.12);box-shadow:0 24px 80px rgba(48,39,31,.1)}
+.landing-card .archive-kicker{letter-spacing:.18em}
+.landing-card h1{margin:18px 0 8px;font:600 clamp(54px,12vw,76px)/1 'Playfair Display',Georgia,serif;color:#242320}
+.landing-card h1 span{color:#c88276;font-size:.55em;vertical-align:top}
+.landing-card>p{margin:0 0 34px;color:#77716b;font:14px 'Plus Jakarta Sans',sans-serif}
+.landing-card form{display:grid;gap:12px;text-align:left}
+.landing-card label{font:11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:#68615a}
+.landing-card input{width:100%;padding:13px 14px;border:1px solid #d8d0c8;background:#fff;color:#242320;font:14px 'Plus Jakarta Sans',sans-serif}
+.landing-card input:focus-visible,.landing-card button:focus-visible{outline:2px solid #b66e62;outline-offset:3px}
+.landing-card button{min-height:46px;margin-top:4px;padding:12px;border:0;background:#292724;color:#fff;font:11px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer}
+.landing-card button:hover{background:#49443e}
+.landing-error{margin:2px 0 0;color:#a33f35;font:13px 'Plus Jakarta Sans',sans-serif}
+@media(max-width:480px){.landing-card{padding:42px 25px}}

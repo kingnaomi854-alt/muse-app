@@ -29,7 +29,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html published-archive.js app.js default-item.js redesign.js v3-form.js aiService.js outfit-lab.js gemini-client.js styles.css redesign.css outfit-lab.css _site/
+          cp index.html published-archive.js app.js default-item.js redesign.js v3-form.js aiService.js outfit-lab.js gemini-client.js styles.css redesign.css outfit-lab.css landing.css landing.js _site/
           cp -R assets _site/assets
           touch _site/.nojekyll
       - name: Upload site artifact
