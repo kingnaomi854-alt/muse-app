@@ -4,7 +4,7 @@
   const input = document.querySelector('#landing-passcode');
   const error = document.querySelector('#landing-error');
   const unlockedKey = 'muse-landing-unlocked';
-  const decorativePasscode = 'muse';
+  const decorativePasscode = 'z00TvW4sth3BEstu2t*ur!';
   const background = [...document.body.children].filter(element => element !== gate);
 
   function setLocked(locked) {
