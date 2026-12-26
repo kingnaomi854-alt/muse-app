@@ -1,0 +1,162 @@
+@media (max-width: 700px) {
+  .topbar {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 12px;
+  }
+
+  .brand-side {
+    gap: 10px;
+  }
+
+  .menu-toggle.icon-btn {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: 19px;
+  }
+
+  #search-toggle {
+    display: none;
+  }
+
+  .logo {
+    font-size: 24px;
+  }
+
+  .top-actions {
+    gap: 8px;
+  }
+
+  .add-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  main {
+    padding: 16px 14px calc(58px + env(safe-area-inset-bottom));
+  }
+
+  .archive-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+    min-height: 0;
+    margin-bottom: 12px;
+  }
+
+  .archive-head > div:first-child {
+    min-width: 0;
+  }
+
+  .archive-head h1,
+  .archive-head h2 {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .compact-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 7px;
+    margin: 0;
+  }
+
+  .compact-controls .tiny-control {
+    min-height: 44px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .archive-count {
+    margin-left: auto;
+    font: 10px 'DM Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .gallery {
+    gap: 8px;
+  }
+
+  .gallery-item {
+    border-radius: 3px;
+  }
+
+  .drawer {
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .drawer-publish,
+  .filter-fields input,
+  .filter-fields select,
+  .toolbar input,
+  .toolbar select,
+  .field input,
+  .field select,
+  .field textarea,
+  .lab-field input,
+  .lab-field select,
+  .small-btn,
+  .quick-prompts button,
+  .view-outfit,
+  .create-look {
+    min-height: 44px;
+  }
+
+  .filter-fields input,
+  .filter-fields select,
+  .toolbar input,
+  .toolbar select,
+  .field input,
+  .field select,
+  .field textarea,
+  .lab-field input,
+  .lab-field select {
+    font-size: 16px;
+  }
+
+  .filter-panel {
+    top: 72px;
+  }
+
+  .modal-backdrop {
+    padding: 8px 10px;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: calc(100vh - 16px);
+    padding: 20px 16px;
+  }
+
+  .toast {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .compact-controls {
+    column-gap: 5px;
+  }
+
+  .compact-controls .tiny-control {
+    padding-right: 9px;
+    padding-left: 9px;
+    font-size: 9px;
+  }
+}

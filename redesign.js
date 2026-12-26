@@ -4,7 +4,7 @@ const IMAGE_VIEW_KEY='muse-image-view';
 let imagesZoomedOut=localStorage.getItem(IMAGE_VIEW_KEY)==='zoomed-out';
 document.body.classList.toggle('images-zoomed-out',imagesZoomedOut);
 function cleanUrl(value){return String(value||'').replace(/^\s*\[[^\]]*\]\((.*)\)\s*$/,'$1').trim()}
-function img(src){const safe=cleanUrl(src)||'assets/image-removebg-preview(18).png';if(safe.startsWith('muse-image:'))return `<img loading="lazy" decoding="async" data-muse-image="${esc(safe.slice('muse-image:'.length))}" src="assets/image-removebg-preview(18).png" alt="" onerror="imageFallback(event)">`;return `<img loading="lazy" decoding="async" src="${esc(safe)}" alt="" onerror="imageFallback(event)">`}
+function img(src){const safe=cleanUrl(src)||'assets/image-removebg-preview(18).png';if(safe.startsWith('muse-storage:'))return `<img loading="lazy" decoding="async" data-muse-storage="${esc(safe.slice('muse-storage:'.length))}" src="assets/image-removebg-preview(18).png" alt="" onerror="imageFallback(event)">`;if(safe.startsWith('muse-image:'))return `<img loading="lazy" decoding="async" data-muse-image="${esc(safe.slice('muse-image:'.length))}" src="assets/image-removebg-preview(18).png" alt="" onerror="imageFallback(event)">`;return `<img loading="lazy" decoding="async" src="${esc(safe)}" alt="" onerror="imageFallback(event)">`}
 function allItems(kind){return kind==='wishlist'?state.wishlist:kind==='wardrobe'?state.wardrobe:state.inspiration}
 function renderHome(){const items=[...state.wishlist.map(x=>({...x,_kind:'wishlist'})),...state.wardrobe.map(x=>({...x,_kind:'wardrobe'}))].reverse();document.querySelector('#app').innerHTML=`<div class="archive-head"><div><div class="archive-kicker">personal style archive</div><h1>muse</h1></div>${controls('home')}</div><div class="search-strip" id="search-strip"></div><div class="active-filters"></div><div class="gallery">${items.map(x=>galleryItem(x,x._kind)).join('')||'<div class="empty"><strong>Your archive is waiting</strong>Add a piece or a wish.</div>'}</div>`;bindArchiveControls('home');galleryEvents()}
 function renderSection(kind){const title=kind==='wishlist'?'Wishlist':kind==='wardrobe'?'My wardrobe':'Inspiration';document.querySelector('#app').innerHTML=`<div class="archive-head"><div><div class="archive-kicker">${kind==='wishlist'?'things I want':kind==='wardrobe'?'things I own':'things I love'}</div><h2>${title}</h2></div>${controls(kind)}</div><div class="search-strip" id="search-strip"></div><div class="active-filters"></div><div id="archive-grid" class="${kind==='inspiration'?'masonry':'gallery'}"></div><div class="filter-panel" id="filter-panel"></div>`;bindArchiveControls(kind);drawSection(kind)}
@@ -16,7 +16,6 @@ function drawHomeFiltered(){const q=filterState.query.toLowerCase();const items=
 function openLightbox(kind,id){const x=allItems(kind).find(item=>item.id===id);if(!x)return;const name=x.name||x.title;document.querySelector('#modal-root').innerHTML=`<div class="lightbox"><div class="lightbox-inner"><button class="lightbox-close">×</button>${img(x.image)}<div class="lightbox-info"><div class="eyebrow">${esc(x.category||'')}</div><h2>${esc(name)}</h2><p>${kind==='wishlist'?`£${Number(x.price||0).toFixed(2)} · ${esc(x.brand||'')}`:`${esc(x.brand||'')} ${esc(x.colour||'')}`}</p>${kind==='wishlist'&&cleanUrl(x.link)?`<a href="${esc(cleanUrl(x.link))}" target="_blank" rel="noopener">View product ↗</a>`:''}<div class="card-actions"><button class="small-btn" id="light-edit">Edit</button><button class="small-btn danger" id="light-delete">Delete</button></div></div></div></div>`;document.querySelector('.lightbox-close').onclick=closeModal;document.querySelector('#light-edit').onclick=()=>{closeModal();openForm(kind,id)};document.querySelector('#light-delete').onclick=()=>{if(confirm('Delete this item?')){state[kind]=state[kind].filter(item=>item.id!==id);save();closeModal();render();toast('Item deleted')}}}
 function closeDrawer(){document.querySelector('#drawer').classList.remove('open');document.querySelector('#drawer-shade').classList.remove('open')}
 function redesignRender(){current=location.hash.slice(1)||'home';buildDrawer();updateCounts();if(current==='home')renderHome();else if(current==='wishlist')renderWishlist();else if(current==='wardrobe')renderWardrobe();else{current='home';location.hash='#home'}}
-document.querySelector('#menu-toggle').onclick=()=>{document.querySelector('#drawer').classList.add('open');document.querySelector('#drawer-shade').classList.add('open')};document.querySelector('#drawer-shade').onclick=closeDrawer;document.querySelector('#search-toggle').onclick=()=>{if(current==='home'){document.querySelector('#search-strip')?.classList.toggle('open');document.querySelector('#search-strip').innerHTML='<input id="inline-search" placeholder="Search your archive...">';document.querySelector('#inline-search').oninput=e=>{filterState.query=e.target.value;drawHomeFiltered()}}else{document.querySelector('#filter-toggle')?.click()}};document.querySelector('#add-item').onclick=openChooser;window.removeEventListener('hashchange',render);redesignRender();
 function controls(kind){return `<div class="compact-controls">${kind==='home'?'':`<button class="tiny-control" id="filter-toggle">Filter / sort</button>`}<button class="tiny-control" id="image-view-toggle" aria-pressed="${imagesZoomedOut}">${imagesZoomedOut?'Crop images':'Zoom out images'}</button><span class="archive-count">${kind==='home'?state.wishlist.length+state.wardrobe.length:allItems(kind).length} items</span></div>`}
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDrawer();closeModal();document.querySelector('#filter-panel')?.classList.remove('open')}});
 const jewellerySubs=['Earrings','Necklaces','Rings','Bracelets'];
@@ -24,9 +23,9 @@ function cleanV3(value){return String(value||'').replace(/^\s*\[[^\]]*\]\((.*)\)
 function migrateV3(){let changed=false;const legacyMap={'Hairstyles':'Aesthetic / Vibes','Aesthetic':'Aesthetic / Vibes','Colour Palettes':'Aesthetic / Vibes','Bottoms':'Jeans'};['wishlist','wardrobe'].forEach(kind=>state[kind].forEach(item=>{const image=cleanV3(item.image),link=cleanV3(item.link),oldTags=Array.isArray(item.tags)?item.tags:(typeof item.tags==='string'?item.tags.split(','):[]),tags=[...new Set(oldTags.map(tag=>String(tag).replace(/^#/,'').trim().toLowerCase()).filter(Boolean))];if(image!==item.image){item.image=image;changed=true}if(link!==item.link){item.link=link;changed=true}if(legacyMap[item.category]){item.category=legacyMap[item.category];changed=true}if(!item.primaryCategory){item.primaryCategory=item.category||'';changed=true}if(!item.category){item.category=item.primaryCategory;changed=true}if(!item.store){item.store='';changed=true}if(JSON.stringify(tags)!==JSON.stringify(item.tags)){item.tags=tags;changed=true}}));if(changed)save()}
 function primaryV3(item){return item.primaryCategory||item.category||''}
 function tagsV3(){return [...new Set([...state.wishlist,...state.wardrobe].flatMap(x=>x.tags||[]).map(x=>String(x).replace(/^#/,'').trim()).filter(Boolean))].sort()}
-migrateV3();
+window.addEventListener('muse:archive-ready',()=>{migrateV3();redesignRender()});
 function drawerLinksV3(kind,items){return items.map(item=>{if(kind!=='inspiration'&&item==='Jewellery')return `<a href="#${kind}" data-section="${kind}" data-category="Jewellery">Jewellery</a>${['Earrings','Necklaces','Rings','Bracelets'].map(sub=>`<a class="nested-link" href="#${kind}" data-section="${kind}" data-category="Jewellery" data-subcategory="${sub}">${sub}</a>`).join('')}`;return `<a href="#${kind}" data-section="${kind}" data-category="${esc(item)}">${esc(item)}</a>`}).join('')}
-function buildDrawer(){const shared=Object.values(categories).slice(0,3).flat(),life=categories.Lifestyle;document.querySelector('#drawer').innerHTML=`<div class="drawer-logo"><span>m</span>use<sup>°</sup></div><a class="drawer-home" href="#home">HOME</a><details class="drawer-section" ${current==='wishlist'?'open':''}><summary>WISHLIST</summary><div class="drawer-links"><a href="#wishlist" data-section="wishlist" data-category="">All wishlist</a>${drawerLinksV3('wishlist',[...shared,...life])}</div></details><details class="drawer-section" ${current==='wardrobe'?'open':''}><summary>MY WARDROBE</summary><div class="drawer-links"><a href="#wardrobe" data-section="wardrobe" data-category="">All wardrobe</a>${drawerLinksV3('wardrobe',shared)}</div></details><div class="drawer-foot">${state.wishlist.length} wishlist · ${state.wardrobe.length} owned</div>`;document.querySelectorAll('.drawer a[data-section]').forEach(a=>{a.classList.toggle('selected',current===a.dataset.section&&filterState.category===a.dataset.category&&(filterState.subcategory||'')===(a.dataset.subcategory||''));a.onclick=()=>{filterState.category=a.dataset.category||'';filterState.subcategory=a.dataset.subcategory||'';filterState.tag='';closeDrawer();if(current===a.dataset.section)redesignRender()}})}
+function buildDrawer(){const shared=Object.values(categories).slice(0,3).flat(),life=categories.Lifestyle;document.querySelector('#drawer').innerHTML=`<div class="drawer-logo"><span>m</span>use<sup>°</sup></div><a class="drawer-home" href="#home">HOME</a><details class="drawer-section" ${current==='wishlist'?'open':''}><summary>WISHLIST</summary><div class="drawer-links"><a href="#wishlist" data-section="wishlist" data-category="">All wishlist</a>${drawerLinksV3('wishlist',[...shared,...life])}</div></details><details class="drawer-section" ${current==='wardrobe'?'open':''}><summary>MY WARDROBE</summary><div class="drawer-links"><a href="#wardrobe" data-section="wardrobe" data-category="">All wardrobe</a>${drawerLinksV3('wardrobe',shared)}</div></details><div class="drawer-foot">${state.wishlist.length} wishlist · ${state.wardrobe.length} owned</div><button class="drawer-signout" id="cloud-sign-out" type="button">Sign out</button>`;document.querySelectorAll('.drawer a[data-section]').forEach(a=>{a.classList.toggle('selected',current===a.dataset.section&&filterState.category===a.dataset.category&&(filterState.subcategory||'')===(a.dataset.subcategory||''));a.onclick=()=>{filterState.category=a.dataset.category||'';filterState.subcategory=a.dataset.subcategory||'';filterState.tag='';closeDrawer();if(current===a.dataset.section)redesignRender()}})}
 function matches(item,kind){const values=[item.name,item.title,item.brand,item.category,item.primaryCategory,item.subcategory,item.notes,item.store,...(item.tags||[])].join(' ').toLowerCase();if(filterState.query&&!values.includes(filterState.query.toLowerCase()))return false;if(filterState.category&&primaryV3(item)!==filterState.category)return false;if(filterState.subcategory&&item.subcategory!==filterState.subcategory)return false;if(filterState.tag&&!(item.tags||[]).map(t=>String(t).replace(/^#/,'').toLowerCase()).includes(filterState.tag.toLowerCase()))return false;if(filterState.brand&&!(item.brand||'').toLowerCase().includes(filterState.brand.toLowerCase()))return false;if(filterState.store&&!(item.store||item.brand||'').toLowerCase().includes(filterState.store.toLowerCase()))return false;if(kind==='wishlist'){if(filterState.priority&&item.priority!==filterState.priority)return false;if(filterState.status&&item.status!==filterState.status)return false;const price=Number(item.price||0);if(filterState.min!==''&&price<Number(filterState.min))return false;if(filterState.max!==''&&price>Number(filterState.max))return false}if(kind==='wardrobe'){if(filterState.colour&&!(item.colour||'').toLowerCase().includes(filterState.colour.toLowerCase()))return false;if(filterState.size&&!(item.size||'').toLowerCase().includes(filterState.size.toLowerCase()))return false}return true}
 function galleryItem(item,kind){const name=item.name||item.title,info=kind==='wishlist'?`<span>£${Number(item.price||0).toFixed(2)}</span>${cleanV3(item.link)?`<a href="${esc(cleanV3(item.link))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">View product ↗</a>`:''}<label class="owned-toggle" onclick="event.stopPropagation()"><input type="checkbox" data-owned="${esc(item.id)}"> Owned</label>`:`<span>${esc(item.brand||'')}</span><span>${esc(primaryV3(item))}</span>`;return `<article class="gallery-item" data-id="${esc(item.id)}" data-kind="${kind}">${img(item.image)}<div class="gallery-overlay"><strong>${esc(name)}</strong>${info}<button class="overlay-edit" data-overlay-edit="${esc(item.id)}">Edit</button></div></article>`}
 const primaryCategories=[...Object.values(categories).slice(0,3).flat(),...categories.Lifestyle];
@@ -60,43 +59,3 @@ function exportMuseBackup(){
 
   toast('Muse backup exported ✦');
 }
-async function exportMusePublishedArchive(){
-  if(!confirm('This file will publish your archive details and photos for anyone to view. Continue?'))return;
-  try{
-    const archive=JSON.parse(JSON.stringify(state));
-    for(const collection of ['wishlist','wardrobe','inspiration']){
-      for(const item of archive[collection]){
-        if(String(item.image||'').startsWith('muse-image:')){
-          item.image=await storedImageData(item.image);
-          if(!item.image)throw new Error(`Could not load the saved image for ${item.name||item.title||'an item'}`);
-        }
-      }
-    }
-    const blob=new Blob([`window.MUSE_PUBLISHED_ARCHIVE = ${JSON.stringify(archive)};\n`],{type:'text/javascript'});
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement('a');
-    link.href=url;
-    link.download='published-archive.js';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-    toast('Public archive file exported. Add it to the GitHub repository.');
-  }catch(error){
-    console.error('Could not export the public archive.',error);
-    toast('Could not export the public archive. Check the browser console for details.');
-  }
-}
-const buildDrawerBeforePublish=buildDrawer;
-buildDrawer=function(){
-  buildDrawerBeforePublish();
-  const footer=document.querySelector('#drawer .drawer-foot');
-  if(!footer||footer.querySelector('#publish-archive'))return;
-  const button=document.createElement('button');
-  button.id='publish-archive';
-  button.className='drawer-publish';
-  button.type='button';
-  button.textContent='Export archive for website';
-  button.onclick=exportMusePublishedArchive;
-  footer.appendChild(button);
-};

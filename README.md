@@ -14,13 +14,13 @@ A dependency-free first version of a personal wishlist, digital wardrobe, and in
 
 Edit `styles.css` first for colours, typography, spacing, and layout. The colour variables are at the top of the file. Edit the `categories`, `inspCategories`, and `demo` objects in `app.js` to change the taxonomy or starter content.
 
-Uploaded images are converted to data URLs and saved in the browser's localStorage under `muse-style-archive-v1`. Demo entries are marked internally with `demo: true`; to remove all current data, open the browser console and run:
+Uploaded images are saved in IndexedDB and archive records are cached in localStorage under `muse-style-archive-v1`. When Supabase sync is configured, the signed-in owner's archive and uploaded photos are saved to their private Supabase project as well. Demo entries are marked internally with `demo: true`; to remove this browser's local cache, open the browser console and run:
 
 ```js
 localStorage.removeItem('muse-style-archive-v1'); location.reload();
 ```
 
-A future backend can replace the `save()` function and initial state loading without changing the UI views.
+The signed-in cloud archive is authoritative; localStorage is used as a browser cache and IndexedDB temporarily holds newly uploaded images before they sync.
 
 ## Publish a public website with GitHub Pages
 
@@ -31,9 +31,17 @@ The site can run as static files on GitHub Pages, so you do not need to keep `np
 3. In the repository on GitHub, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
 4. Wait for the **Deploy to GitHub Pages** workflow to finish. Your site will be at `https://YOUR-USERNAME.github.io/REPOSITORY-NAME/`.
 
-The archive data and uploaded photos are saved in each visitor's own browser, not shared between visitors or synced to your computer. GitHub Pages does not run the optional Gemini server; outfit suggestions and chat use the local wardrobe fallback there. Gemini-powered features require the Node server and a private API key.
+With Supabase configured, the archive requires owner sign-in and syncs across devices. The Supabase publishable key is intended for browser use; access depends on the row-level security and private Storage policies, never on a secret key. GitHub Pages does not run the optional Gemini server; outfit suggestions and chat use the local wardrobe fallback there. Gemini-powered features require the Node server and a private API key.
 
-To make your current archive the public starting content for the website, open your original Muse archive, open the navigation drawer, and choose **Export archive for website**. Confirm the warning, then replace `published-archive.js` in your GitHub Desktop repository with the downloaded file, commit, and push. This publishes item details and photos for anyone to view. The public archive is a starting snapshot: edits visitors make are saved only in their own browsers. Export and push a new snapshot when you want to update the shared version.
+The existing `published-archive.js` snapshot is used only to seed the private cloud archive when its row is first created. Do not export or push new archive snapshots: those files are public.
+
+The former decorative landing-page passcode was not security and has been replaced by Supabase sign-in. The existing `published-archive.js` snapshot is still public until it is removed after the first successful cloud migration; old public repository history may also retain earlier copies.
+
+## Owner-only Supabase sync
+
+The static site uses Supabase Auth, the `public.muse_archive` row protected by row-level security, and a private `muse-images` Storage bucket. Edit the included `supabase-config.js`, setting `url` to the Supabase Project URL and `publishableKey` to the Publishable key. Never put a database password, secret key, or service-role key in the website.
+
+On the first successful sign-in, if no cloud archive row exists, the app copies the current published archive snapshot into the owner's row and uploads embedded photos to the private bucket. Later sign-ins load the cloud copy, and edits sync from either device. Confirm that the archive and photos appear after the first login. Then remove `published-archive.js` from the GitHub Pages workflow and the `index.html` script list, and delete the current copy from the repository's main branch so future deployments no longer publish the old snapshot. Its earlier public commits cannot be made private by deleting the current file.
 
 ## Gemini Outfit Lab
 

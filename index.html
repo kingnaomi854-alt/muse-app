@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="redesign.css" />
   <link rel="stylesheet" href="outfit-lab.css" />
   <link rel="stylesheet" href="landing.css" />
+  <link rel="stylesheet" href="mobile.css" />
 </head>
 <body>
   <div class="grain"></div>
@@ -25,27 +26,30 @@
   <main id="app"></main>
   <div id="modal-root"></div>
   <div id="toast" class="toast" role="status"></div>
-  <section class="landing-gate" id="landing-gate" aria-labelledby="landing-title" aria-describedby="landing-description">
+  <section class="landing-gate" id="cloud-gate" aria-labelledby="landing-title" aria-describedby="landing-description">
     <div class="landing-card">
       <div class="archive-kicker">PERSONAL STYLE ARCHIVE</div>
       <h1 id="landing-title">muse<span>°</span></h1>
-      <p id="landing-description">A little home for the pieces I love.</p>
-      <form id="landing-form">
-        <label for="landing-passcode">Enter the passcode</label>
-        <input id="landing-passcode" name="passcode" type="password" autocomplete="current-password" required />
-        <button type="submit">ENTER THE ARCHIVE</button>
-        <p class="landing-error" id="landing-error" role="alert" hidden></p>
+      <p id="landing-description">Sign in to your private archive.</p>
+      <form id="cloud-login-form">
+        <label for="cloud-email">Email</label>
+        <input id="cloud-email" name="email" type="email" autocomplete="username" required />
+        <label for="cloud-password">Password</label>
+        <input id="cloud-password" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit">SIGN IN</button>
+        <p class="landing-error" id="cloud-message" role="status" aria-live="polite" hidden></p>
       </form>
     </div>
   </section>
   <script src="published-archive.js"></script>
   <script src="app.js"></script>
-  <script src="default-item.js"></script>
   <script src="redesign.js"></script>
   <script src="v3-form.js"></script>
   <script src="aiService.js"></script>
   <script src="outfit-lab.js"></script>
   <script src="gemini-client.js"></script>
-  <script src="landing.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="cloud-sync.js"></script>
 </body>
 </html>

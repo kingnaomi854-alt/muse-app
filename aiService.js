@@ -1,5 +1,3 @@
-const MUSE_AVATAR='assets/naomismuseavavatar.png';
-
 function museItems(sources){return sources.flatMap(source=>source==='wardrobe'?state.wardrobe.map(item=>({...item,source:'OWNED'})):state.wishlist.map(item=>({...item,source:'WISHLIST'})))}
 function itemCategory(item){return String(item.primaryCategory||item.category||'').toLowerCase()}
 function choose(items,terms){return items.find(item=>terms.some(term=>itemCategory(item).includes(term)||String(item.name||'').toLowerCase().includes(term)||String(item.tags||'').toLowerCase().includes(term)))}
