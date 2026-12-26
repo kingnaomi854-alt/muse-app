@@ -60,3 +60,43 @@ function exportMuseBackup(){
 
   toast('Muse backup exported ✦');
 }
+async function exportMusePublishedArchive(){
+  if(!confirm('This file will publish your archive details and photos for anyone to view. Continue?'))return;
+  try{
+    const archive=JSON.parse(JSON.stringify(state));
+    for(const collection of ['wishlist','wardrobe','inspiration']){
+      for(const item of archive[collection]){
+        if(String(item.image||'').startsWith('muse-image:')){
+          item.image=await storedImageData(item.image);
+          if(!item.image)throw new Error(`Could not load the saved image for ${item.name||item.title||'an item'}`);
+        }
+      }
+    }
+    const blob=new Blob([`window.MUSE_PUBLISHED_ARCHIVE = ${JSON.stringify(archive)};\n`],{type:'text/javascript'});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download='published-archive.js';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast('Public archive file exported. Add it to the GitHub repository.');
+  }catch(error){
+    console.error('Could not export the public archive.',error);
+    toast('Could not export the public archive. Check the browser console for details.');
+  }
+}
+const buildDrawerBeforePublish=buildDrawer;
+buildDrawer=function(){
+  buildDrawerBeforePublish();
+  const footer=document.querySelector('#drawer .drawer-foot');
+  if(!footer||footer.querySelector('#publish-archive'))return;
+  const button=document.createElement('button');
+  button.id='publish-archive';
+  button.className='drawer-publish';
+  button.type='button';
+  button.textContent='Export archive for website';
+  button.onclick=exportMusePublishedArchive;
+  footer.appendChild(button);
+};

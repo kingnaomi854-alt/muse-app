@@ -33,6 +33,8 @@ The site can run as static files on GitHub Pages, so you do not need to keep `np
 
 The archive data and uploaded photos are saved in each visitor's own browser, not shared between visitors or synced to your computer. GitHub Pages does not run the optional Gemini server; outfit suggestions and chat use the local wardrobe fallback there. Gemini-powered features require the Node server and a private API key.
 
+To make your current archive the public starting content for the website, open your original Muse archive, open the navigation drawer, and choose **Export archive for website**. Confirm the warning, then replace `published-archive.js` in your GitHub Desktop repository with the downloaded file, commit, and push. This publishes item details and photos for anyone to view. The public archive is a starting snapshot: edits visitors make are saved only in their own browsers. Export and push a new snapshot when you want to update the shared version.
+
 ## Gemini Outfit Lab
 
 The Outfit Lab uses a server-side Gemini integration when available and falls back to local wardrobe responses if Gemini is unavailable. The browser never receives the API key.
