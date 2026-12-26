@@ -1,0 +1,14 @@
+{
+  "name": "muse-style-archive",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Muse personal fashion archive with a server-side Gemini Outfit Lab",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.16.0",
+    "dotenv": "^17.2.1"
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8f6f2" />
+  <link rel="icon" type="image/png" href="assets/naomismuseavavatar.png" />
+  <title>muse / personal style archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="redesign.css" />
+  <link rel="stylesheet" href="outfit-lab.css" />
+</head>
+<body>
+  <div class="grain"></div>
+  <header class="topbar">
+    <div class="brand-side"><button class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu">☰</button><a class="logo" href="#home" aria-label="Muse home"><span>m</span>use<sup>°</sup></a></div>
+    <div class="top-actions"><button class="icon-btn" id="search-toggle" aria-label="Search">⌕</button><button class="add-icon" id="add-item" aria-label="Add item">+</button><span id="wish-count" hidden>0</span><span id="wardrobe-count" hidden>0</span></div>
+  </header>
+  <aside class="drawer" id="drawer" aria-label="Archive navigation"></aside>
+  <div class="drawer-shade" id="drawer-shade"></div>
+  <main id="app"></main>
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+  <script src="default-item.js"></script>
+  <script src="redesign.js"></script>
+  <script src="v3-form.js"></script>
+  <script src="aiService.js"></script>
+  <script src="outfit-lab.js"></script>
+  <script src="gemini-client.js"></script>
+</body>
+</html>
