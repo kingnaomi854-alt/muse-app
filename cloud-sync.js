@@ -31,9 +31,6 @@
   }
 
   function initialArchive() {
-    if (window.MUSE_PUBLISHED_ARCHIVE && typeof window.MUSE_PUBLISHED_ARCHIVE === 'object') {
-      return normalizeArchive(window.MUSE_PUBLISHED_ARCHIVE);
-    }
     try {
       const local = localStorage.getItem('muse-style-archive-v1');
       if (local) return normalizeArchive(JSON.parse(local));
